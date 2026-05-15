@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAW Run Team — Run As You Are</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-soft: #0d0d0d;
+      --bg-card: #111;
+      --text: #f4f4f4;
+      --muted: #a7a7a7;
+      --dim: #6f6f6f;
+      --line: rgba(255,255,255,.14);
+      --accent: #9b5cff;
+      --accent-2: #f7ff5c;
+      --danger: #ff3b3b;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(155,92,255,.28), transparent 32%),
+        radial-gradient(circle at 80% 40%, rgba(247,255,92,.08), transparent 26%),
+        linear-gradient(180deg, #050505 0%, #090909 45%, #020202 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: .09;
+      background-image:
+        linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      mix-blend-mode: screen;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(5,5,5,.72);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      font-size: 28px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 4px solid var(--accent);
+      border-radius: 8px 18px 8px 18px;
+      transform: rotate(12deg) skew(-8deg);
+      position: relative;
+      box-shadow: 0 0 28px rgba(155,92,255,.35);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      top: 7px;
+      right: 7px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .nav-links a {
+      transition: color .2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      padding: 12px 18px;
+      border: 1px solid var(--text);
+      border-radius: 999px;
+      color: var(--text) !important;
+      background: rgba(255,255,255,.04);
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+      padding: 130px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: 12px;
+      margin-bottom: 28px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 44px;
+      height: 1px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(72px, 15vw, 190px);
+      line-height: .76;
+      letter-spacing: -.095em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      font-weight: 950;
+    }
+
+    .glitch {
+      position: relative;
+      display: inline-block;
+      text-shadow: 5px 0 0 rgba(155,92,255,.25), -5px 0 0 rgba(247,255,92,.12);
+    }
+
+    .hero-lead {
+      max-width: 620px;
+      color: #d5d5d5;
+      font-size: clamp(20px, 2vw, 30px);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      margin-bottom: 34px;
+    }
+
+    .hero-lead span {
+      color: var(--accent-2);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.36);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #050505;
+      border-color: var(--text);
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 570px;
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)),
+        #0b0b0b;
+      overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,.55);
+    }
+
+    .hero-card::before {
+      content: "RAW";
+      position: absolute;
+      left: -20px;
+      bottom: 44px;
+      font-size: 148px;
+      line-height: .8;
+      font-weight: 950;
+      letter-spacing: -.12em;
+      color: rgba(255,255,255,.04);
+      transform: rotate(-90deg);
+      transform-origin: left bottom;
+    }
+
+    .runner-frame {
+      position: absolute;
+      inset: 22px;
+      border-radius: 26px;
+      border: 1px solid rgba(255,255,255,.12);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(155,92,255,.3), transparent 30%),
+        linear-gradient(145deg, #181818, #050505 68%);
+    }
+
+    .runner-silhouette {
+      position: absolute;
+      width: 330px;
+      height: 430px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -45%) rotate(-6deg);
+      filter: drop-shadow(0 0 45px rgba(155,92,255,.2));
+    }
+
+    .runner-silhouette .head,
+    .runner-silhouette .body,
+    .runner-silhouette .arm,
+    .runner-silhouette .leg {
+      position: absolute;
+      background: #f1f1f1;
+      border-radius: 999px;
+    }
+
+    .head { width: 52px; height: 52px; left: 138px; top: 20px; }
+    .body { width: 56px; height: 150px; left: 135px; top: 82px; transform: rotate(12deg); }
+    .arm.one { width: 42px; height: 155px; left: 94px; top: 96px; transform: rotate(44deg); background: var(--accent); }
+    .arm.two { width: 38px; height: 145px; left: 190px; top: 94px; transform: rotate(-38deg); }
+    .leg.one { width: 48px; height: 190px; left: 117px; top: 214px; transform: rotate(24deg); }
+    .leg.two { width: 48px; height: 190px; left: 188px; top: 208px; transform: rotate(-42deg); background: var(--accent); }
+
+    .stat-strip {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(0,0,0,.38);
+      backdrop-filter: blur(12px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -.04em;
+    }
+
+    .stat small {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: 10px;
+    }
+
+    section {
+      padding: 110px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: 44px;
+      margin-bottom: 64px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+    }
+
+    h2 {
+      font-size: clamp(44px, 7vw, 96px);
+      line-height: .88;
+      letter-spacing: -.075em;
+      text-transform: uppercase;
+      font-weight: 950;
+    }
+
+    .section-copy {
+      color: var(--muted);
+      font-size: 20px;
+      max-width: 720px;
+      letter-spacing: -.02em;
+    }
+
+    .manifesto {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .manifesto-card {
+      min-height: 280px;
+      padding: 28px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .manifesto-card::after {
+      content: attr(data-number);
+      position: absolute;
+      right: 20px;
+      bottom: 0;
+      font-size: 110px;
+      line-height: .8;
+      font-weight: 950;
+      color: rgba(255,255,255,.035);
+    }
+
+    .manifesto-card h3 {
+      font-size: 30px;
+      line-height: .95;
+      letter-spacing: -.055em;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .manifesto-card p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 330px;
+    }
+
+    .quote-band {
+      padding: 120px 0;
+      background: var(--text);
+      color: #050505;
+      border: none;
+      overflow: hidden;
+    }
+
+    .quote-line {
+      font-size: clamp(46px, 9vw, 132px);
+      line-height: .88;
+      letter-spacing: -.08em;
+      font-weight: 950;
+      text-transform: uppercase;
+      max-width: 1100px;
+    }
+
+    .quote-line span {
+      display: inline-block;
+      color: transparent;
+      -webkit-text-stroke: 2px #050505;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .big-panel {
+      min-height: 620px;
+      border-radius: 34px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      background: #0c0c0c;
+      position: relative;
+    }
+
+    .photo-noise {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(145deg, rgba(155,92,255,.25), transparent 45%),
+        radial-gradient(circle at 60% 30%, rgba(255,255,255,.16), transparent 18%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 10px),
+        #111;
+      filter: contrast(1.2);
+    }
+
+    .photo-noise::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.74));
+    }
+
+    .panel-label {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 28px;
+      z-index: 2;
+    }
+
+    .panel-label strong {
+      display: block;
+      font-size: 48px;
+      line-height: .9;
+      letter-spacing: -.07em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .panel-label p {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 440px;
+    }
+
+    .text-panel {
+      border-radius: 34px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+      padding: 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 620px;
+    }
+
+    .text-panel blockquote {
+      font-size: clamp(34px, 5vw, 70px);
+      line-height: .95;
+      letter-spacing: -.065em;
+      text-transform: uppercase;
+      font-weight: 950;
+    }
+
+    .text-panel blockquote::before {
+      content: "“";
+      color: var(--accent);
+    }
+
+    .text-panel blockquote::after {
+      content: "”";
+      color: var(--accent);
+    }
+
+    .text-panel .caption {
+      color: var(--muted);
+      font-size: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+    }
+
+    .principles {
+      display: grid;
+      gap: 12px;
+    }
+
+    .principle {
+      display: grid;
+      grid-template-columns: 80px 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .principle .num {
+      color: var(--dim);
+      font-weight: 900;
+    }
+
+    .principle h3 {
+      font-size: 34px;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      line-height: .96;
+    }
+
+    .principle p {
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .ticker {
+      display: flex;
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #090909;
+      white-space: nowrap;
+    }
+
+    .ticker-track {
+      display: flex;
+      animation: ticker 22s linear infinite;
+    }
+
+    .ticker span {
+      display: inline-flex;
+      padding: 22px 28px;
+      font-size: 24px;
+      text-transform: uppercase;
+      font-weight: 950;
+      letter-spacing: -.04em;
+    }
+
+    .ticker b {
+      color: var(--accent-2);
+      margin-left: 28px;
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .schedule {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 14px;
+    }
+
+    .day-card {
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 24px;
+      background: rgba(255,255,255,.04);
+      min-height: 310px;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .day-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,.075);
+    }
+
+    .day-card small {
+      color: var(--accent);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+    }
+
+    .day-card h3 {
+      margin: 22px 0 14px;
+      font-size: 34px;
+      line-height: .95;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+    }
+
+    .day-card p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 18px;
+    }
+
+    .poster {
+      border-radius: 34px;
+      border: 1px solid var(--line);
+      background: var(--text);
+      color: #050505;
+      min-height: 600px;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .poster::after {
+      content: "RUN AS YOU ARE";
+      position: absolute;
+      left: -40px;
+      bottom: 80px;
+      font-size: 130px;
+      line-height: .78;
+      letter-spacing: -.1em;
+      font-weight: 950;
+      color: rgba(0,0,0,.055);
+      transform: rotate(-8deg);
+    }
+
+    .poster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 2;
+    }
+
+    .poster-logo {
+      font-size: 34px;
+      font-weight: 950;
+      letter-spacing: -.06em;
+    }
+
+    .poster-meta {
+      text-align: right;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+    }
+
+    .poster h3 {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(58px, 9vw, 128px);
+      line-height: .78;
+      letter-spacing: -.095em;
+      text-transform: uppercase;
+      max-width: 770px;
+    }
+
+    .poster h3 span {
+      color: var(--accent);
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .mini-card {
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      padding: 28px;
+      background: rgba(255,255,255,.045);
+      min-height: 291px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mini-card h3 {
+      font-size: 38px;
+      line-height: .9;
+      letter-spacing: -.06em;
+      text-transform: uppercase;
+    }
+
+    .mini-card p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .join {
+      background: var(--accent);
+      color: #050505;
+      border-top: none;
+      padding: 120px 0;
+    }
+
+    .join-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 54px;
+      align-items: end;
+    }
+
+    .join h2 {
+      color: #050505;
+    }
+
+    .join p {
+      color: rgba(0,0,0,.74);
+      font-size: 22px;
+      margin-top: 24px;
+      max-width: 650px;
+    }
+
+    .join-box {
+      background: #050505;
+      color: var(--text);
+      border-radius: 34px;
+      padding: 34px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 30px 80px rgba(0,0,0,.24);
+    }
+
+    .join-box h3 {
+      font-size: 54px;
+      line-height: .9;
+      letter-spacing: -.07em;
+      text-transform: uppercase;
+    }
+
+    .join-box ul {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+      color: var(--muted);
+    }
+
+    .join-box li::before {
+      content: "→";
+      color: var(--accent-2);
+      margin-right: 10px;
+    }
+
+    footer {
+      padding: 54px 0;
+      background: #050505;
+      color: var(--muted);
+    }
+
+    .footer-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+    }
+
+    .footer-word {
+      color: var(--text);
+      font-size: 40px;
+      font-weight: 950;
+      letter-spacing: -.07em;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .hero-grid,
+      .section-head,
+      .split,
+      .editorial-grid,
+      .join-grid {
+        grid-template-columns: 1fr;
+      }
+      .manifesto,
+      .schedule {
+        grid-template-columns: repeat(2,1fr);
+      }
+      .principle {
+        grid-template-columns: 52px 1fr;
+      }
+      .principle p {
+        grid-column: 2;
+      }
+      .hero-card { min-height: 520px; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 24px, var(--max)); }
+      .hero { padding-top: 112px; }
+      .manifesto,
+      .schedule,
+      .stat-strip {
+        grid-template-columns: 1fr;
+      }
+      section { padding: 74px 0; }
+      .hero-card,
+      .big-panel,
+      .text-panel,
+      .poster { min-height: 500px; border-radius: 24px; }
+      .text-panel,
+      .poster,
+      .join-box { padding: 24px; }
+      .runner-silhouette { transform: translate(-50%, -45%) rotate(-6deg) scale(.78); }
+      .footer-grid { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark"></span>
+        RAW
+      </a>
+      <div class="nav-links">
+        <a href="#manifesto">Manifesto</a>
+        <a href="#principles">Rules</a>
+        <a href="#schedule">Runs</a>
+        <a href="#editorial">Stories</a>
+        <a href="#join" class="nav-cta">Join the mess</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="kicker">Kyiv based run team / season 01</div>
+          <h1><span class="glitch">RAW</span><br />RUN<br />TEAM</h1>
+          <p class="hero-lead">
+            Ми не продаємо ідеальну форму. Ми виходимо бігти такими, як є: сонними, кривими, впертими, живими. <span>Run as you are.</span>
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#join">Увійти в ритм</a>
+            <a class="btn" href="#manifesto">Прочитати маніфест</a>
+          </div>
+        </div>
+
+      
+      </div>
+    </header>
+
+    <section id="manifesto">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">01 / Manifesto</div>
+          <div>
+            <h2>Не глянець. Не секта. Не клуб любителів однакових футболок.</h2>
+            <p class="section-copy">
+              RAW — це команда для тих, хто любить біг, але не хоче робити вигляд, що кожен старт — рекламна кампанія спортивного напою. Тут є темп, є цілі, є жарти, є провали. І саме тому воно живе.
+            </p>
+          </div>
+        </div>
+
+        <div class="manifesto">
+          <article class="manifesto-card reveal" data-number="01">
+            <h3>Run as you are</h3>
+            <p>Приходь неідеальним. З важкими ногами, з кривим каденсом, з настроєм “я просто спробую”. Це вже достатньо.</p>
+          </article>
+          <article class="manifesto-card reveal" data-number="02">
+            <h3>No pace, no problem</h3>
+            <p>Темп важливий, але не святіший за людину. Сьогодні летиш, завтра повзеш. Обидва варіанти зараховано.</p>
+          </article>
+          <article class="manifesto-card reveal" data-number="03">
+            <h3>Bad form. Good time.</h3>
+            <p>Ми працюємо над технікою, але не молимося на неї. Якщо було важко, смішно і чесно — це вже хороший забіг.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-band">
+      <div class="container reveal">
+        <div class="quote-line">
+          Strava покаже цифри. <span>RAW покаже, скільки ти в них вклав.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container split">
+        <div class="big-panel reveal">
+          <div class="photo-noise"></div>
+          <div class="panel-label">
+            <strong>Blurry but moving</strong>
+            <p>Не всі фото різкі. Не всі тренування красиві. Але рух — це вже відповідь.</p>
+          </div>
+        </div>
+        <div class="text-panel reveal">
+          <blockquote>Ми не шукаємо ідеальний день. Ми виходимо в той, який є.</blockquote>
+          <div class="caption">
+            RAW не про героїзм на плакаті. RAW про той момент, коли ти зав’язав шнурки, хоча мозок уже підписав заяву на відпустку.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="principles">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">02 / Team rules</div>
+          <div>
+            <h2>Наші правила прості. Бо складне життя вже придумало саме.</h2>
+          </div>
+        </div>
+
+        <div class="principles">
+          <div class="principle reveal">
+            <div class="num">001</div>
+            <h3>Не соромся свого темпу</h3>
+            <p>Швидкі не кращі. Повільні не гірші. Просто в кожного свій епізод серіалу.</p>
+          </div>
+          <div class="principle reveal">
+            <div class="num">002</div>
+            <h3>Поважай роботу</h3>
+            <p>Легкий біг — це не “ні про що”. Це фундамент. Без нього швидкість розвалиться, як стілець з IKEA без інструкції.</p>
+          </div>
+          <div class="principle reveal">
+            <div class="num">003</div>
+            <h3>Жартуй, але тренуйся</h3>
+            <p>Ми можемо сміятися з каденсу, PB і гелів. Але на тренування все одно приходимо.</p>
+          </div>
+          <div class="principle reveal">
+            <div class="num">004</div>
+            <h3>Не роби культ з болю</h3>
+            <p>Бути впертим — добре. Бути дурним — ні. Якщо болить не так, як треба, відпочинок теж тренування.</p>
+          </div>
+          <div class="principle reveal">
+            <div class="num">005</div>
+            <h3>Фініш — не кінець</h3>
+            <p>Після фінішу починається найкраща частина: вода, меми, розбір, “я більше ніколи” і реєстрація на наступний старт.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Run as you are <b>RAW</b></span>
+        <span>No pace no problem <b>RAW</b></span>
+        <span>Bad form good time <b>RAW</b></span>
+        <span>Blurry but moving <b>RAW</b></span>
+        <span>Run as you are <b>RAW</b></span>
+        <span>No pace no problem <b>RAW</b></span>
+        <span>Bad form good time <b>RAW</b></span>
+        <span>Blurry but moving <b>RAW</b></span>
+      </div>
+    </div>
+
+    <section id="schedule">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">03 / Weekly rhythm</div>
+          <div>
+            <h2>Ритм тижня: трохи дисципліни, трохи хаосу, трохи “ну погнали”.</h2>
+          </div>
+        </div>
+
+        <div class="schedule">
+          <article class="day-card reveal">
+            <small>Tuesday</small>
+            <h3>Speed day</h3>
+            <p>Інтервали, фартлек, темпові блоки. День, коли ноги питають: “а ми точно друзі?”</p>
+          </article>
+          <article class="day-card reveal">
+            <small>Thursday</small>
+            <h3>Quality run</h3>
+            <p>Техніка, поріг, каденс, робота руками. Не магія — просто старий добрий повтор.</p>
+          </article>
+          <article class="day-card reveal">
+            <small>Weekend</small>
+            <h3>Long run</h3>
+            <p>Довго, спокійно, без геройства. Лонг — це розмова з собою, тільки ноги теж у чаті.</p>
+          </article>
+          <article class="day-card reveal">
+            <small>Always</small>
+            <h3>Reality show</h3>
+            <p>Сторіс, фейли, маленькі перемоги, живі обличчя. Команда існує не в табличці, а в русі.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="editorial">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">04 / Editorial system</div>
+          <div>
+            <h2>RAW — це не тільки біг. Це мова, кадри, жарти і чесні історії.</h2>
+            <p class="section-copy">Контент має виглядати так, ніби його не вилизували до смерті. Але це пастка: хаос має бути зібраний дизайнером. Класика жанру.</p>
+          </div>
+        </div>
+
+        <div class="editorial-grid">
+          <div class="poster reveal">
+            <div class="poster-top">
+              <div class="poster-logo">RAW</div>
+              <div class="poster-meta">Season 01<br />Kyiv / Run Team</div>
+            </div>
+            <h3>Біжи<br /><span>як є.</span></h3>
+          </div>
+          <div class="side-stack">
+            <article class="mini-card reveal">
+              <h3>Stories</h3>
+              <p>Коротко, брудно, живо: до/після тренування, пульс, каденс, мем дня, “хто вижив”.</p>
+            </article>
+            <article class="mini-card reveal">
+              <h3>Posts</h3>
+              <p>Маніфести, цитати, каруселі, розбори тренувань, портрети людей, чесні підсумки тижня.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="join" id="join">
+      <div class="container join-grid">
+        <div class="reveal">
+          <div class="eyebrow" style="color:#050505">05 / Join</div>
+          <h2>Не треба бути готовим. Треба просто прийти.</h2>
+          <p>RAW Run Team — для тих, хто хоче бігати, ставати сильнішим і не втрачати себе в гонитві за красивими цифрами. Цифри будуть. Але спочатку — люди.</p>
+        </div>
+        <div class="join-box reveal">
+          <h3>Next run:<br />soon</h3>
+          <ul>
+            <li>формат: easy / social / no drama</li>
+            <li>темп: розумний, не героїчний</li>
+            <li>дрескод: що є, те й RAW</li>
+            <li>головне: не зникнути після першого “ну я подумаю”</li>
+          </ul>
+          <a class="btn btn-primary" href="https://www.instagram.com/raw.run.team?igsh=MTZ3dGNyc252cWVkMw%3D%3D&utm_source=qr" target="_blank" rel="noreferrer">Написати в Instagram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div class="footer-word">RAW RUN TEAM</div>
+      <div>© Season 01. Built for real runners, not perfect avatars.</div>
+    </div>
+  </footer>
+
+  <script>
+    const revealItems = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealItems.forEach((item, index) => {
+      item.style.transitionDelay = `${Math.min(index % 4, 3) * 90}ms`;
+      observer.observe(item);
+    });
+
+    const glitch = document.querySelector('.glitch');
+    const words = ['RAW', 'RUN', 'REAL', 'RTHM'];
+    let wordIndex = 0;
+
+    setInterval(() => {
+      wordIndex = (wordIndex + 1) % words.length;
+      glitch.textContent = words[wordIndex];
+      setTimeout(() => {
+        glitch.textContent = 'RAW';
+      }, 260);
+    }, 4200);
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
+</html>
